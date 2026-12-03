@@ -15,9 +15,20 @@
 - `02_shared_dataset.ipynb`: builds the shared student-level dataset (activity features of the first 8 weeks and the final grade) and the train/test split (train: 2019 and 2021-2024, test: 2025 and 2026)
 - `02_ridge_regression.ipynb`, `03_decision_tree.ipynb`, `04_random_forest.ipynb`: three prediction models, compared with a baseline that predicts the average grade
 - `05_rf_experiments.ipynb`: additional experiments with other predictors, activity periods and settings
+- `06_model_zoo.py`: compact benchmark of four models (Ridge, Random Forest, LightGBM, CatBoost) with leave-one-year-out validation; about 4 minutes
+- `modeling/features.py`: feature engineering (149 features from the raw Moodle logs)
 - result tables and graphs (`*_results.csv`, `*.png`)
 
 **How to repeat the analysis.** Install Python with pandas, pyarrow, scikit-learn and matplotlib. Put `tcs_dataset/` next to the notebooks and run them in this order: `01a_activity_analysis`, `01b_activity_deeper_analysis`, `02_shared_dataset` (it creates `shared_train.csv` and `shared_test.csv`), then `02_ridge_regression`, `03_decision_tree`, `04_random_forest` and `05_rf_experiments`.
+
+**Model zoo (optional, about 4 minutes).** With `tcs_dataset/` next to the notebooks run:
+
+```bash
+pip install -r requirements.txt
+python 06_model_zoo.py
+```
+
+It rebuilds the features from the raw files, evaluates the four models with leave-one-year-out cross-validation, prints the comparison and writes `model_zoo_results.csv`, `model_zoo_test.csv` and `model_zoo.png`.
 
 **Main results so far.** 
 
@@ -29,4 +40,11 @@ Student activity was consistently highest on homework deadline days, while exam-
 
 **Goal 2:**
 
-On the test years 2025 and 2026 the best model (Ridge regression) has a mean absolute error of 18.3 and 19.5 grade points, while the baseline has 20.2 and 21.0. The other models are closer to the baseline. So Moodle activity of the first 8 weeks alone predicts the final grade only weakly.
+On the test years 2025 and 2026 the baseline (average grade) has a mean absolute error of 20.2 and
+21.0 grade points. The shared 4-feature models are close to it: Ridge regression gives 18.3 / 19.5
+and the decision tree 19.7 / 21.6. A compact benchmark in `06_model_zoo.py` uses 149 engineered
+features, cohort-relative normalisation and four models; its best model, CatBoost with MAE loss,
+reaches **16.96 / 18.21** (leave-one-year-out CV MAE 14.30, test R² 0.28 / 0.34). The gain over the
+baseline is about 3 grade points. Homework scores of the first four assignments are the strongest
+single addition (CV 16.38 without them), while the rest of the error is mostly individual variation
+that week-8 activity cannot explain. Run `python 06_model_zoo.py` to reproduce the numbers.
