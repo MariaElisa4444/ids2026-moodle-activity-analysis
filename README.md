@@ -46,5 +46,4 @@ and the decision tree 19.7 / 21.6. A compact benchmark in `06_model_zoo.py` uses
 features, cohort-relative normalisation and four models; its best model, CatBoost with MAE loss,
 reaches **16.96 / 18.21** (leave-one-year-out CV MAE 14.30, test R² 0.28 / 0.34). The gain over the
 baseline is about 3 grade points. Homework scores of the first four assignments are the strongest
-single addition (CV 16.38 without them), while the rest of the error is mostly individual variation
-that week-8 activity cannot explain. Run `python 06_model_zoo.py` to reproduce the numbers.
+single addition (CV 16.38 without them). However, a substantial amount of variation in final grades remains unexplained by the available week-8 features. Run `python 06_model_zoo.py` to reproduce the numbers.
